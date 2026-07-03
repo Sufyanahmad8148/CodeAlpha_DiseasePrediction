@@ -1,0 +1,17 @@
+{
+  "heart": {
+    "n_before": 1025,
+    "n_unique": 302,
+    "dup_rate": 0.7053658536585365
+  },
+  "diabetes": {
+    "n_before": 768,
+    "n_unique": 768,
+    "dup_rate": 0.0
+  },
+  "breast_cancer": {
+    "n_before": 569,
+    "n_unique": 569,
+    "dup_rate": 0.0
+  }
+}

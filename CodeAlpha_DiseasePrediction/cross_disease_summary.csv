@@ -1,0 +1,4 @@
+Disease,Best Model,Best Test ROC-AUC,Samples,Features,Positive Rate
+Heart,Logistic Regression,0.8712,302,13,54.3%
+Diabetes,XGBoost,0.8339,768,8,34.9%
+Breast Cancer,Logistic Regression,0.9954,569,30,62.7%

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disease Risk Calculator — Live Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=IBM+Plex+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0F1B24; --bg-2: #16242F; --panel: #1B2C39; --ink: #E8EEF2; --ink-dim: #8FA3B0;
+    --line: #2B3F4D; --green: #3DDC84; --amber: #F5B82E; --red: #E5484D; --blue: #5AA9E6;
+  }
+  *{ box-sizing: border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background: var(--bg);
+    background-image: radial-gradient(ellipse at 15% 0%, rgba(61,220,132,0.05), transparent 55%),
+                       radial-gradient(ellipse at 85% 100%, rgba(90,169,230,0.05), transparent 55%);
+    color: var(--ink); font-family: 'Manrope', sans-serif;
+    min-height: 100vh; display:flex; align-items:center; justify-content:center; padding: 32px 16px;
+  }
+  .wrap{ max-width: 920px; width: 100%; }
+  .eyebrow{ font-family:'IBM Plex Mono',monospace; font-size:12.5px; letter-spacing:0.12em;
+    text-transform:uppercase; color: var(--green); margin: 0 0 6px; }
+  h1{ font-weight:800; font-size: clamp(26px,4.5vw,36px); margin:0 0 8px; letter-spacing:-0.01em; }
+  .sub{ color: var(--ink-dim); font-size:14.5px; line-height:1.55; max-width:640px; margin:0 0 18px; }
+
+  .disclaimer{
+    background: rgba(245,184,46,0.08); border: 1px solid rgba(245,184,46,0.4); border-radius: 10px;
+    padding: 12px 16px; font-size: 13px; line-height: 1.55; color: var(--ink); margin-bottom: 22px;
+  }
+  .disclaimer b{ color: var(--amber); }
+
+  .tabs{ display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+  .tab{
+    font-family:'IBM Plex Mono',monospace; font-size:13px; font-weight:500; border:1px solid var(--line);
+    background: var(--bg-2); color: var(--ink-dim); padding:9px 16px; border-radius:7px; cursor:pointer;
+    transition: all 0.15s ease;
+  }
+  .tab.active{ background: var(--green); color:#0F1B24; border-color:var(--green); font-weight:700; }
+  .tab:hover:not(.active){ border-color: var(--green); color: var(--ink); }
+  .tab:focus-visible{ outline:2px solid var(--green); outline-offset:2px; }
+
+  .grid{ display:grid; grid-template-columns: 1.2fr 1fr; gap:24px; align-items:start; }
+  @media (max-width:760px){ .grid{ grid-template-columns:1fr; } }
+
+  .panel{ background: var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px 22px; }
+  .panel h3{ margin:0 0 14px; font-size:13px; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-dim); font-weight:700; }
+
+  .field-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+  .field{ display:flex; flex-direction:column; gap:5px; }
+  .field label{ font-size:12px; color: var(--ink-dim); }
+  .field input, .field select{
+    background: var(--bg-2); border:1px solid var(--line); color: var(--ink); border-radius:7px;
+    padding:8px 10px; font-family:'IBM Plex Mono',monospace; font-size:13px;
+  }
+  .field input:focus, .field select:focus{ outline:2px solid var(--blue); outline-offset:1px; }
+
+  button.calc-btn{
+    margin-top:16px; width:100%; background: var(--green); color:#0F1B24; border:none; font-weight:800;
+    font-family:'IBM Plex Mono',monospace; font-size:14px; padding:12px; border-radius:8px; cursor:pointer;
+    transition: transform 0.1s ease;
+  }
+  button.calc-btn:hover{ filter: brightness(1.08); }
+  button.calc-btn:active{ transform: scale(0.98); }
+  button.calc-btn:focus-visible{ outline:2px solid var(--ink); outline-offset:2px; }
+
+  .readout-label{ font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:0.1em;
+    text-transform:uppercase; color: var(--ink-dim); margin:0 0 10px; }
+  .risk-value{ font-family:'IBM Plex Mono',monospace; font-weight:700; font-size:64px; line-height:1; margin:0 0 4px; }
+  .risk-tag{ display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:12px; font-weight:700;
+    padding: 3px 10px; border-radius:5px; margin-bottom:16px; }
+  .gauge-track{ height:10px; background: rgba(255,255,255,0.06); border-radius:5px; overflow:hidden; margin-bottom:18px; }
+  .gauge-fill{ height:100%; border-radius:5px; width:0%; transition: width 0.4s ease, background 0.4s ease; }
+  .factors{ display:flex; flex-direction:column; gap:8px; }
+  .factor-row{ display:flex; justify-content:space-between; align-items:center; font-size:12.5px;
+    font-family:'IBM Plex Mono',monospace; color: var(--ink-dim); }
+  .factor-row b{ color: var(--ink); font-weight:500; }
+  .factor-up{ color: var(--red); } .factor-down{ color: var(--green); }
+  .placeholder{ color: var(--ink-dim); font-size:13.5px; line-height:1.6; }
+  .model-note{ margin-top:16px; padding-top:14px; border-top:1px solid var(--line); font-size:11.5px;
+    color: var(--ink-dim); line-height:1.5; }
+  .mode-panel{ display:none; } .mode-panel.active{ display:block; }
+  footer{ margin-top:26px; font-size:12.5px; color:var(--ink-dim); line-height:1.6; border-top:1px solid var(--line); padding-top:16px; }
+  footer b{ color: var(--ink); }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">CodeAlpha · Task 4 — Disease Prediction from Medical Data</p>
+  <h1>Disease Risk Calculator</h1>
+  <p class="sub">Live, in-browser Logistic Regression models — trained and validated in the accompanying
+    notebook — running entirely as embedded JavaScript. No server, no data leaves your browser.</p>
+
+  <div class="disclaimer">
+    <b>⚠ Educational tool only — not a medical diagnosis.</b> These models are trained on small public
+    research datasets (302–768 patients) for a machine learning internship project. Never use this to
+    make real health decisions. Always consult a qualified healthcare professional.
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-mode="heart">❤️ Heart Disease</button>
+    <button class="tab" data-mode="diabetes">🩸 Diabetes</button>
+    <button class="tab" data-mode="breast_cancer">🎗️ Breast Cancer</button>
+  </div>
+
+  <div id="panels"></div>
+
+  <footer>
+    <b>How this works:</b> each model is a Logistic Regression trained directly on the raw clinical
+    features (no scaler needed to ship) — risk = sigmoid(Σ coefficient × value + intercept). Breast
+    Cancer uses only the 10 "mean" tumor measurements (of 30 available) to keep the form usable; the
+    full 30-feature model in the notebook reaches higher accuracy. See the README for per-model
+    accuracy and the data-leakage fix applied to the heart dataset before any of this was trained.
+  </footer>
+</div>
+
+<script id="calculator-data" type="application/json">{
+  "heart": {
+    "features": [
+      "age",
+      "sex",
+      "cp",
+      "trestbps",
+      "chol",
+      "fbs",
+      "restecg",
+      "thalach",
+      "exang",
+      "oldpeak",
+      "slope",
+      "ca",
+      "thal"
+    ],
+    "coefficients": [
+      0.014960906528827912,
+      -1.588597008918088,
+      0.941801339391977,
+      -0.021674101314721854,
+      -0.005082539186706666,
+      -0.262180127789433,
+      0.3838120286773898,
+      0.03874311232474824,
+      -0.902711646801638,
+      -0.3692315744554237,
+      0.43668587779618145,
+      -0.7061626151040005,
+      -0.8100018268531082
+    ],
+    "intercept": -0.06201284768741214,
+    "ranges": {
+      "age": {
+        "min": 29.0,
+        "max": 77.0,
+        "mean": 54.420529801324506
+      },
+      "sex": {
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.6821192052980133
+      },
+      "cp": {
+        "min": 0.0,
+        "max": 3.0,
+        "mean": 0.9635761589403974
+      },
+      "trestbps": {
+        "min": 94.0,
+        "max": 200.0,
+        "mean": 131.60264900662253
+      },
+      "chol": {
+        "min": 126.0,
+        "max": 564.0,
+        "mean": 246.5
+      },
+      "fbs": {
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.1490066225165563
+      },
+      "restecg": {
+        "min": 0.0,
+        "max": 2.0,
+        "mean": 0.5264900662251656
+      },
+      "thalach": {
+        "min": 71.0,
+        "max": 202.0,
+        "mean": 149.56953642384107
+      },
+      "exang": {
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.32781456953642385
+      },
+      "oldpeak": {
+        "min": 0.0,
+        "max": 6.2,
+        "mean": 1.0430463576158941
+      },
+      "slope": {
+        "min": 0.0,
+        "max": 2.0,
+        "mean": 1.3973509933774835
+      },
+      "ca": {
+        "min": 0.0,
+        "max": 4.0,
+        "mean": 0.7185430463576159
+      },
+      "thal": {
+        "min": 0.0,
+        "max": 3.0,
+        "mean": 2.314569536423841
+      }
+    },
+    "test_accuracy": 0.8032786885245902,
+    "test_auc": 0.8668831168831168
+  },
+  "diabetes": {
+    "features": [
+      "Pregnancies",
+      "Glucose",
+      "BloodPressure",
+      "SkinThickness",
+      "Insulin",
+      "BMI",
+      "DiabetesPedigreeFunction",
+      "Age"
+    ],
+    "coefficients": [
+      0.11412091029231693,
+      0.036933559843619235,
+      -0.011166681510173545,
+      0.004525188137055575,
+      -0.0012441465825832228,
+      0.09272123362307254,
+      0.7061244409114019,
+      0.01552563248553498
+    ],
+    "intercept": -8.822336234492278,
+    "ranges": {
+      "Pregnancies": {
+        "min": 0.0,
+        "max": 17.0,
+        "mean": 3.8450520833333335
+      },
+      "Glucose": {
+        "min": 0.0,
+        "max": 199.0,
+        "mean": 120.89453125
+      },
+      "BloodPressure": {
+        "min": 0.0,
+        "max": 122.0,
+        "mean": 69.10546875
+      },
+      "SkinThickness": {
+        "min": 0.0,
+        "max": 99.0,
+        "mean": 20.536458333333332
+      },
+      "Insulin": {
+        "min": 0.0,
+        "max": 846.0,
+        "mean": 79.79947916666667
+      },
+      "BMI": {
+        "min": 0.0,
+        "max": 67.1,
+        "mean": 31.992578124999998
+      },
+      "DiabetesPedigreeFunction": {
+        "min": 0.078,
+        "max": 2.42,
+        "mean": 0.47187630208333325
+      },
+      "Age": {
+        "min": 21.0,
+        "max": 81.0,
+        "mean": 33.240885416666664
+      }
+    },
+    "test_accuracy": 0.7142857142857143,
+    "test_auc": 0.8229629629629629
+  },
+  "breast_cancer": {
+    "features": [
+      "mean radius",
+      "mean texture",
+      "mean perimeter",
+      "mean area",
+      "mean smoothness",
+      "mean compactness",
+      "mean concavity",
+      "mean concave points",
+      "mean symmetry",
+      "mean fractal dimension"
+    ],
+    "coefficients": [
+      2.0561824858827746,
+      -0.21980681523143675,
+      -0.6350549683864551,
+      0.012398250469402983,
+      -0.41964874789443857,
+      -0.6856617651222225,
+      -1.1122881330790404,
+      -0.6195107397415826,
+      -0.6527619651224659,
+      -0.10957299939923633
+    ],
+    "intercept": 26.742313395073413,
+    "ranges": {
+      "mean radius": {
+        "min": 6.981,
+        "max": 28.11,
+        "mean": 14.127291739894552
+      },
+      "mean texture": {
+        "min": 9.71,
+        "max": 39.28,
+        "mean": 19.289648506151142
+      },
+      "mean perimeter": {
+        "min": 43.79,
+        "max": 188.5,
+        "mean": 91.96903339191564
+      },
+      "mean area": {
+        "min": 143.5,
+        "max": 2501.0,
+        "mean": 654.8891036906855
+      },
+      "mean smoothness": {
+        "min": 0.05263,
+        "max": 0.1634,
+        "mean": 0.0963602811950791
+      },
+      "mean compactness": {
+        "min": 0.01938,
+        "max": 0.3454,
+        "mean": 0.10434098418277679
+      },
+      "mean concavity": {
+        "min": 0.0,
+        "max": 0.4268,
+        "mean": 0.0887993158172232
+      },
+      "mean concave points": {
+        "min": 0.0,
+        "max": 0.2012,
+        "mean": 0.04891914586994728
+      },
+      "mean symmetry": {
+        "min": 0.106,
+        "max": 0.304,
+        "mean": 0.18116186291739894
+      },
+      "mean fractal dimension": {
+        "min": 0.04996,
+        "max": 0.09744,
+        "mean": 0.06279760984182776
+      }
+    },
+    "test_accuracy": 0.9122807017543859,
+    "test_auc": 0.9728835978835979
+  }
+}</script>
+<script>
+(function(){
+  "use strict";
+  const MODELS = JSON.parse(document.getElementById('calculator-data').textContent);
+
+  const FIELD_META = {
+    heart: {
+      label: "Heart Disease", color: "var(--red)",
+      fields: {
+        age: {label: "Age (years)", type: "number", min: 18, max: 100, step: 1},
+        sex: {label: "Sex", type: "select", options: [["0","Female"],["1","Male"]]},
+        cp: {label: "Chest Pain Type", type: "select", options: [["0","Typical angina"],["1","Atypical angina"],["2","Non-anginal pain"],["3","Asymptomatic"]]},
+        trestbps: {label: "Resting BP (mm Hg)", type: "number", min: 80, max: 220, step: 1},
+        chol: {label: "Cholesterol (mg/dl)", type: "number", min: 100, max: 600, step: 1},
+        fbs: {label: "Fasting Blood Sugar > 120", type: "select", options: [["0","No"],["1","Yes"]]},
+        restecg: {label: "Resting ECG", type: "select", options: [["0","Normal"],["1","ST-T abnormality"],["2","LV hypertrophy"]]},
+        thalach: {label: "Max Heart Rate", type: "number", min: 60, max: 220, step: 1},
+        exang: {label: "Exercise-Induced Angina", type: "select", options: [["0","No"],["1","Yes"]]},
+        oldpeak: {label: "ST Depression (oldpeak)", type: "number", min: 0, max: 7, step: 0.1},
+        slope: {label: "ST Slope", type: "select", options: [["0","Upsloping"],["1","Flat"],["2","Downsloping"]]},
+        ca: {label: "Major Vessels Colored (0-4)", type: "select", options: [["0","0"],["1","1"],["2","2"],["3","3"],["4","4"]]},
+        thal: {label: "Thalassemia", type: "select", options: [["0","Unknown"],["1","Fixed defect"],["2","Normal"],["3","Reversible defect"]]},
+      }
+    },
+    diabetes: {
+      label: "Diabetes", color: "var(--amber)",
+      fields: {
+        Pregnancies: {label: "Pregnancies", type: "number", min: 0, max: 17, step: 1},
+        Glucose: {label: "Plasma Glucose", type: "number", min: 0, max: 250, step: 1},
+        BloodPressure: {label: "Diastolic BP (mm Hg)", type: "number", min: 0, max: 130, step: 1},
+        SkinThickness: {label: "Skin Thickness (mm)", type: "number", min: 0, max: 100, step: 1},
+        Insulin: {label: "Serum Insulin (mu U/ml)", type: "number", min: 0, max: 900, step: 1},
+        BMI: {label: "BMI", type: "number", min: 0, max: 70, step: 0.1},
+        DiabetesPedigreeFunction: {label: "Diabetes Pedigree Fn.", type: "number", min: 0, max: 3, step: 0.01},
+        Age: {label: "Age (years)", type: "number", min: 18, max: 100, step: 1},
+      }
+    },
+    breast_cancer: {
+      label: "Breast Cancer", color: "var(--blue)",
+      fields: {
+        "mean radius": {label: "Mean Radius", type: "number", min: 5, max: 30, step: 0.1},
+        "mean texture": {label: "Mean Texture", type: "number", min: 5, max: 45, step: 0.1},
+        "mean perimeter": {label: "Mean Perimeter", type: "number", min: 40, max: 200, step: 0.5},
+        "mean area": {label: "Mean Area", type: "number", min: 140, max: 2600, step: 1},
+        "mean smoothness": {label: "Mean Smoothness", type: "number", min: 0.04, max: 0.18, step: 0.001},
+        "mean compactness": {label: "Mean Compactness", type: "number", min: 0.01, max: 0.36, step: 0.001},
+        "mean concavity": {label: "Mean Concavity", type: "number", min: 0, max: 0.45, step: 0.001},
+        "mean concave points": {label: "Mean Concave Points", type: "number", min: 0, max: 0.21, step: 0.001},
+        "mean symmetry": {label: "Mean Symmetry", type: "number", min: 0.1, max: 0.32, step: 0.001},
+        "mean fractal dimension": {label: "Mean Fractal Dim.", type: "number", min: 0.04, max: 0.1, step: 0.0001},
+      }
+    },
+  };
+  // Note: for breast_cancer, "positive" class (1) = Benign in this dataset's encoding (sklearn convention).
+  const POSITIVE_IS_GOOD = { heart: false, diabetes: false, breast_cancer: true };
+
+  function sigmoid(z){ return 1 / (1 + Math.exp(-z)); }
+
+  function predict(modelKey, values){
+    const m = MODELS[modelKey];
+    let z = m.intercept;
+    m.features.forEach((f, i) => { z += m.coefficients[i] * values[f]; });
+    return sigmoid(z);
+  }
+
+  function buildPanel(modelKey){
+    const meta = FIELD_META[modelKey];
+    const m = MODELS[modelKey];
+    const panel = document.createElement('div');
+    panel.className = 'mode-panel' + (modelKey === 'heart' ? ' active' : '');
+    panel.id = 'panel-' + modelKey;
+
+    let fieldsHtml = '';
+    m.features.forEach(f => {
+      const meta_f = meta.fields[f];
+      const r = m.ranges[f];
+      if (meta_f.type === 'select'){
+        let opts = meta_f.options.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
+        fieldsHtml += `<div class="field"><label>${meta_f.label}</label><select data-feat="${f}">${opts}</select></div>`;
+      } else {
+        const defVal = Math.round(r.mean * 100) / 100;
+        fieldsHtml += `<div class="field"><label>${meta_f.label}</label>
+          <input type="number" data-feat="${f}" min="${meta_f.min}" max="${meta_f.max}" step="${meta_f.step}" value="${defVal}"></div>`;
+      }
+    });
+
+    panel.innerHTML = `
+      <div class="grid">
+        <div class="panel">
+          <h3>${meta.label} — Patient Inputs</h3>
+          <div class="field-grid">${fieldsHtml}</div>
+          <button class="calc-btn" data-target="${modelKey}">Calculate Risk</button>
+        </div>
+        <div class="panel">
+          <p class="readout-label">Model Read-out</p>
+          <div class="resultArea" id="result-${modelKey}">
+            <p class="placeholder">Fill in the values and press <b style="color:var(--ink)">Calculate Risk</b>.</p>
+          </div>
+        </div>
+      </div>
+    `;
+    return panel;
+  }
+
+  const panelsContainer = document.getElementById('panels');
+  Object.keys(FIELD_META).forEach(key => panelsContainer.appendChild(buildPanel(key)));
+
+  document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.mode-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.mode).classList.add('active');
+  }));
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.classList.contains('calc-btn')) return;
+    const modelKey = e.target.dataset.target;
+    const panel = document.getElementById('panel-' + modelKey);
+    const values = {};
+    panel.querySelectorAll('[data-feat]').forEach(el => { values[el.dataset.feat] = parseFloat(el.value); });
+
+    const m = MODELS[modelKey];
+    const prob = predict(modelKey, values); // P(class=1)
+    const positiveIsGood = POSITIVE_IS_GOOD[modelKey];
+    const riskProb = positiveIsGood ? (1 - prob) : prob; // probability of the "bad" outcome
+    const pct = (riskProb * 100).toFixed(1);
+
+    let level, color;
+    if (riskProb < 0.33){ level = 'LOW RISK'; color = 'var(--green)'; }
+    else if (riskProb < 0.66){ level = 'MODERATE RISK'; color = 'var(--amber)'; }
+    else { level = 'HIGH RISK'; color = 'var(--red)'; }
+
+    // top contributing factors: coefficient * (value - mean), sorted by |impact|
+    const contributions = m.features.map((f, i) => {
+      const impact = m.coefficients[i] * (values[f] - m.ranges[f].mean);
+      return { f, impact };
+    }).sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact)).slice(0, 5);
+
+    const factorsHtml = contributions.map(c => {
+      const raisesPositiveClass = c.impact > 0; // raises P(class=1)
+      const raisesRisk = positiveIsGood ? !raisesPositiveClass : raisesPositiveClass;
+      const arrow = raisesRisk ? '▲' : '▼';
+      const cls = raisesRisk ? 'factor-up' : 'factor-down';
+      return `<div class="factor-row"><b>${c.f}</b><span class="${cls}">${arrow} ${Math.abs(c.impact).toFixed(2)}</span></div>`;
+    }).join('');
+
+    document.getElementById('result-' + modelKey).innerHTML = `
+      <div class="risk-value" style="color:${color}">${pct}%</div>
+      <span class="risk-tag" style="background:${color}22; color:${color}; border:1px solid ${color}66;">${level}</span>
+      <div class="gauge-track"><div class="gauge-fill" style="width:${pct}%; background:${color};"></div></div>
+      <p class="readout-label" style="margin-bottom:8px;">Top Contributing Factors</p>
+      <div class="factors">${factorsHtml}</div>
+      <div class="model-note">Logistic Regression · test accuracy ${(m.test_accuracy*100).toFixed(1)}% ·
+        test ROC-AUC ${m.test_auc.toFixed(3)} (held-out test set, see notebook)</div>
+    `;
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+{
+  "heart": {
+    "results_df": [
+      {
+        "Model": "Logistic Regression",
+        "CV ROC-AUC (mean)": 0.9135457135457136,
+        "CV ROC-AUC (std)": 0.036045295044711274,
+        "Test Accuracy": 0.8032786885245902,
+        "Test Precision": 0.8,
+        "Test Recall": 0.8484848484848485,
+        "Test F1-Score": 0.8235294117647058,
+        "Test ROC-AUC": 0.8712121212121212
+      },
+      {
+        "Model": "Random Forest",
+        "CV ROC-AUC (mean)": 0.9044677544677544,
+        "CV ROC-AUC (std)": 0.04893769628322157,
+        "Test Accuracy": 0.7704918032786885,
+        "Test Precision": 0.7878787878787878,
+        "Test Recall": 0.7878787878787878,
+        "Test F1-Score": 0.7878787878787878,
+        "Test ROC-AUC": 0.8679653679653679
+      },
+      {
+        "Model": "SVM",
+        "CV ROC-AUC (mean)": 0.9132349132349132,
+        "CV ROC-AUC (std)": 0.03913148078873382,
+        "Test Accuracy": 0.7704918032786885,
+        "Test Precision": 0.7714285714285715,
+        "Test Recall": 0.8181818181818182,
+        "Test F1-Score": 0.7941176470588235,
+        "Test ROC-AUC": 0.841991341991342
+      },
+      {
+        "Model": "XGBoost",
+        "CV ROC-AUC (mean)": 0.9016317016317016,
+        "CV ROC-AUC (std)": 0.03148881328622486,
+        "Test Accuracy": 0.7377049180327869,
+        "Test Precision": 0.7575757575757576,
+        "Test Recall": 0.7575757575757576,
+        "Test F1-Score": 0.7575757575757576,
+        "Test ROC-AUC": 0.8333333333333333
+      }
+    ],
+    "best_model": "Logistic Regression",
+    "best_auc": 0.8712121212121212,
+    "n_samples": 302,
+    "n_features": 13,
+    "positive_rate": 0.543046357615894
+  },
+  "diabetes": {
+    "results_df": [
+      {
+        "Model": "XGBoost",
+        "CV ROC-AUC (mean)": 0.7954388150609081,
+        "CV ROC-AUC (std)": 0.022598355362900616,
+        "Test Accuracy": 0.7597402597402597,
+        "Test Precision": 0.660377358490566,
+        "Test Recall": 0.6481481481481481,
+        "Test F1-Score": 0.6542056074766355,
+        "Test ROC-AUC": 0.8338888888888889
+      },
+      {
+        "Model": "Logistic Regression",
+        "CV ROC-AUC (mean)": 0.8334136212624585,
+        "CV ROC-AUC (std)": 0.03554143445311333,
+        "Test Accuracy": 0.7142857142857143,
+        "Test Precision": 0.6086956521739131,
+        "Test Recall": 0.5185185185185185,
+        "Test F1-Score": 0.56,
+        "Test ROC-AUC": 0.8229629629629629
+      },
+      {
+        "Model": "Random Forest",
+        "CV ROC-AUC (mean)": 0.8234177740863787,
+        "CV ROC-AUC (std)": 0.026096559631664087,
+        "Test Accuracy": 0.7337662337662337,
+        "Test Precision": 0.6382978723404256,
+        "Test Recall": 0.5555555555555556,
+        "Test F1-Score": 0.594059405940594,
+        "Test ROC-AUC": 0.8222222222222222
+      },
+      {
+        "Model": "SVM",
+        "CV ROC-AUC (mean)": 0.8367552602436323,
+        "CV ROC-AUC (std)": 0.019159992073010907,
+        "Test Accuracy": 0.7532467532467533,
+        "Test Precision": 0.66,
+        "Test Recall": 0.6111111111111112,
+        "Test F1-Score": 0.6346153846153846,
+        "Test ROC-AUC": 0.7924074074074074
+      }
+    ],
+    "best_model": "XGBoost",
+    "best_auc": 0.8338888888888889,
+    "n_samples": 768,
+    "n_features": 8,
+    "positive_rate": 0.3489583333333333
+  },
+  "breast_cancer": {
+    "results_df": [
+      {
+        "Model": "Logistic Regression",
+        "CV ROC-AUC (mean)": 0.9958720330237357,
+        "CV ROC-AUC (std)": 0.004960006126191094,
+        "Test Accuracy": 0.9824561403508771,
+        "Test Precision": 0.9861111111111112,
+        "Test Recall": 0.9861111111111112,
+        "Test F1-Score": 0.9861111111111112,
+        "Test ROC-AUC": 0.9953703703703703
+      },
+      {
+        "Model": "SVM",
+        "CV ROC-AUC (mean)": 0.9955624355005159,
+        "CV ROC-AUC (std)": 0.004758366102538106,
+        "Test Accuracy": 0.9824561403508771,
+        "Test Precision": 0.9861111111111112,
+        "Test Recall": 0.9861111111111112,
+        "Test F1-Score": 0.9861111111111112,
+        "Test ROC-AUC": 0.9950396825396826
+      },
+      {
+        "Model": "Random Forest",
+        "CV ROC-AUC (mean)": 0.9895768833849328,
+        "CV ROC-AUC (std)": 0.008736344989498502,
+        "Test Accuracy": 0.956140350877193,
+        "Test Precision": 0.958904109589041,
+        "Test Recall": 0.9722222222222222,
+        "Test F1-Score": 0.9655172413793104,
+        "Test ROC-AUC": 0.9937169312169313
+      },
+      {
+        "Model": "XGBoost",
+        "CV ROC-AUC (mean)": 0.993188854489164,
+        "CV ROC-AUC (std)": 0.004899515983681785,
+        "Test Accuracy": 0.9473684210526315,
+        "Test Precision": 0.9459459459459459,
+        "Test Recall": 0.9722222222222222,
+        "Test F1-Score": 0.958904109589041,
+        "Test ROC-AUC": 0.9937169312169313
+      }
+    ],
+    "best_model": "Logistic Regression",
+    "best_auc": 0.9953703703703703,
+    "n_samples": 569,
+    "n_features": 30,
+    "positive_rate": 0.6274165202108963
+  }
+}
